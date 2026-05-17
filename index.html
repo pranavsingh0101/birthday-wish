@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎂 Birthday Wish Maker</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Nunito:wght@300;400;600;700;800;900&family=Lora:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold:#FFD700; --rose:#FF2D78; --violet:#9B5DE5;
+  --cyan:#00F5D4; --peach:#FF9A8B; --deep:#08011A; --card:#ffffff0d;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{min-height:100vh;background:var(--deep);font-family:'Nunito',sans-serif;overflow-x:hidden;cursor:none;}
+
+body::before{content:'';position:fixed;inset:0;
+  background:radial-gradient(ellipse 80% 60% at 15% 5%,rgba(155,93,229,.4) 0%,transparent 55%),
+             radial-gradient(ellipse 60% 80% at 85% 95%,rgba(255,45,120,.35) 0%,transparent 55%),
+             radial-gradient(ellipse 50% 50% at 55% 50%,rgba(0,245,212,.1) 0%,transparent 60%);
+  pointer-events:none;z-index:0;}
+
+/* CURSOR */
+#cur{position:fixed;width:16px;height:16px;background:var(--gold);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);mix-blend-mode:screen;transition:transform .08s;}
+#cur2{position:fixed;width:40px;height:40px;border:2px solid var(--rose);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all .18s;mix-blend-mode:screen;}
+
+/* STARS */
+.stars{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.star{position:absolute;border-radius:50%;background:#fff;animation:twinkle var(--d,3s) ease-in-out infinite var(--dl,0s);}
+@keyframes twinkle{0%,100%{opacity:.06;transform:scale(1)}50%{opacity:.9;transform:scale(1.6)}}
+
+/* CONFETTI */
+.cfWrap{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden;display:none;}
+.cf{position:absolute;top:-20px;animation:cfFall var(--d3,5s) ease-in infinite var(--dl2,0s);border-radius:var(--r,2px);background:var(--col,gold);}
+@keyframes cfFall{0%{transform:translateY(-20px) rotate(0deg) translateX(0);opacity:1}100%{transform:translateY(110vh) rotate(800deg) translateX(var(--dx,50px));opacity:0}}
+
+/* BALLOONS */
+.blnWrap{position:fixed;bottom:-15%;left:0;right:0;pointer-events:none;z-index:4;display:none;justify-content:space-around;align-items:flex-end;}
+.bln{animation:blnUp var(--d4,10s) ease-in infinite var(--dl3,0s);opacity:0;}
+@keyframes blnUp{0%{transform:translateY(0) rotate(var(--rot,0deg));opacity:0}8%{opacity:1}90%{opacity:.8}100%{transform:translateY(-115vh) rotate(calc(var(--rot,0deg)+15deg));opacity:0}}
+
+/* FIREWORK */
+.fwrap{position:fixed;pointer-events:none;z-index:6;}
+.spark{position:absolute;border-radius:50%;animation:spk var(--sd,.8s) ease-out forwards;}
+@keyframes spk{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--sdx),var(--sdy)) scale(0);opacity:0}}
+
+/* ================================================================
+   PAGE SYSTEM
+================================================================ */
+.page{display:none;position:relative;z-index:1;min-height:100vh;}
+.page.active{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;}
+
+/* ================================================================
+   PAGE 1 — FORM
+================================================================ */
+#page1{padding:3rem 1.5rem 4rem;}
+
+.form-logo{font-family:'Great Vibes',cursive;font-size:clamp(2.8rem,9vw,6rem);
+  background:linear-gradient(135deg,var(--gold),var(--rose),var(--violet),var(--cyan));
+  background-size:300%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  animation:gradShift 6s ease infinite,fadeDown .8s ease both;
+  filter:drop-shadow(0 0 40px rgba(255,215,0,.3));line-height:1.1;text-align:center;margin-bottom:.3rem;}
+@keyframes gradShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-35px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(35px)}to{opacity:1;transform:translateY(0)}}
+
+.form-tag{font-size:.8rem;letter-spacing:.3em;text-transform:uppercase;color:var(--cyan);margin-bottom:2.5rem;animation:fadeDown .8s .3s ease both;text-align:center;}
+
+.form-card{
+  background:var(--card);border:1px solid rgba(255,255,255,.13);
+  backdrop-filter:blur(28px);border-radius:28px;
+  padding:2.8rem 2.5rem;width:100%;max-width:520px;
+  animation:fadeUp .9s .4s ease both;
+  position:relative;overflow:hidden;
+}
+.form-card::before{content:'';position:absolute;top:-60%;left:-40%;width:200%;height:200%;
+  background:radial-gradient(circle,rgba(155,93,229,.13) 0%,transparent 60%);pointer-events:none;}
+
+.field{margin-bottom:1.4rem;}
+.field label{display:block;font-size:.77rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:.5rem;font-weight:700;}
+.inp{width:100%;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.13);
+  border-radius:14px;padding:.9rem 1.2rem;color:#fff;font-family:'Nunito',sans-serif;
+  font-size:1rem;outline:none;transition:border-color .2s,box-shadow .2s;}
+.inp:focus{border-color:var(--violet);box-shadow:0 0 0 3px rgba(155,93,229,.2);}
+.inp::placeholder{color:rgba(255,255,255,.3);}
+textarea.inp{resize:vertical;min-height:80px;}
+
+/* PHOTO UPLOAD */
+.photo-row{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem;margin-bottom:1.4rem;}
+.photo-slot{
+  aspect-ratio:1;border-radius:16px;border:2px dashed rgba(255,255,255,.2);
+  background:rgba(255,255,255,.05);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;cursor:pointer;
+  transition:border-color .2s,background .2s;position:relative;overflow:hidden;
+}
+.photo-slot:hover{border-color:var(--violet);background:rgba(155,93,229,.1);}
+.photo-slot .plus{font-size:2rem;color:rgba(255,255,255,.35);pointer-events:none;}
+.photo-slot .slot-label{font-size:.7rem;color:rgba(255,255,255,.3);margin-top:.3rem;pointer-events:none;}
+.photo-slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:14px;}
+.photo-slot .remove-btn{position:absolute;top:5px;right:5px;background:rgba(0,0,0,.6);border:none;color:#fff;border-radius:50%;width:22px;height:22px;font-size:.7rem;cursor:pointer;display:none;align-items:center;justify-content:center;z-index:2;}
+.photo-slot.has-img .remove-btn{display:flex;}
+.photo-slot.has-img .plus,.photo-slot.has-img .slot-label{display:none;}
+input[type=file]{display:none;}
+
+/* Song picker */
+.song-row{display:grid;grid-template-columns:repeat(2,1fr);gap:.7rem;margin-bottom:1.4rem;}
+.song-opt{background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.1);border-radius:12px;padding:.8rem;text-align:center;cursor:pointer;transition:all .2s;}
+.song-opt:hover,.song-opt.active{border-color:var(--violet);background:rgba(155,93,229,.15);}
+.song-opt .s-icon{font-size:1.6rem;display:block;margin-bottom:.3rem;}
+.song-opt .s-name{font-size:.8rem;font-weight:700;color:rgba(255,255,255,.8);}
+
+/* Color swatches */
+.swatch-row{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1.6rem;}
+.sw{width:30px;height:30px;border-radius:50%;cursor:pointer;border:2.5px solid transparent;transition:transform .2s,border-color .2s;}
+.sw:hover,.sw.active{transform:scale(1.25);border-color:#fff;}
+
+/* Button */
+.btn-main{width:100%;padding:1.05rem;border:none;border-radius:14px;cursor:pointer;
+  background:linear-gradient(135deg,var(--rose),var(--violet));
+  color:#fff;font-family:'Nunito',sans-serif;font-size:1.05rem;font-weight:900;
+  letter-spacing:.04em;box-shadow:0 8px 30px rgba(255,45,120,.4);
+  transition:transform .2s,box-shadow .2s;position:relative;overflow:hidden;}
+.btn-main:hover{transform:translateY(-3px);box-shadow:0 16px 40px rgba(255,45,120,.6);}
+.btn-main::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.15),transparent);}
+
+.err{color:var(--rose);font-size:.82rem;margin-top:.4rem;display:none;}
+
+/* ================================================================
+   PAGE 2 — CELEBRATION
+================================================================ */
+#page2{padding:0;}
+
+/* Light burst */
+.burst{position:fixed;inset:0;background:radial-gradient(circle,rgba(255,215,0,.4) 0%,transparent 65%);z-index:100;pointer-events:none;animation:burstFade 1.8s ease forwards;}
+@keyframes burstFade{0%{opacity:1}100%{opacity:0}}
+
+/* Hero */
+.hero2{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem 1.5rem;overflow:hidden;}
+
+.hero-badge{font-size:.72rem;letter-spacing:.35em;text-transform:uppercase;color:var(--cyan);border:1px solid var(--cyan);border-radius:100px;padding:.4rem 1.4rem;margin-bottom:1.8rem;font-weight:700;animation:fadeDown .9s .2s ease both;}
+
+.hero-big-name{font-family:'Great Vibes',cursive;font-size:clamp(4rem,16vw,11rem);
+  background:linear-gradient(135deg,var(--gold),var(--rose),var(--violet),var(--cyan),var(--gold));
+  background-size:400%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  animation:gradShift 6s ease infinite,fadeDown .9s .4s ease both;
+  filter:drop-shadow(0 0 55px rgba(255,215,0,.35));line-height:1.05;}
+
+.hero-date{font-size:1rem;color:rgba(255,255,255,.55);margin:.6rem 0;letter-spacing:.15em;animation:fadeDown .9s .6s ease both;}
+.hero-msg-box{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(20px);border-radius:20px;padding:1.5rem 2rem;max-width:560px;width:100%;font-family:'Lora',serif;font-style:italic;font-size:1.05rem;color:rgba(255,255,255,.85);line-height:1.8;margin:1.2rem 0 1.6rem;animation:fadeUp .9s .8s ease both;position:relative;}
+.hero-msg-box::before{content:'❝';position:absolute;top:8px;left:12px;font-size:3rem;color:var(--rose);opacity:.2;line-height:1;}
+
+.cake-big{font-size:5.5rem;display:block;animation:cakeBounce 2.2s ease-in-out infinite;filter:drop-shadow(0 0 30px rgba(255,215,0,.5));margin-bottom:1.2rem;}
+@keyframes cakeBounce{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-18px) scale(1.07)}}
+
+.hero-btns{display:flex;gap:.8rem;flex-wrap:wrap;justify-content:center;margin-top:.5rem;}
+.hbtn{padding:.8rem 1.8rem;border:none;border-radius:100px;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:800;font-size:.9rem;transition:transform .2s,box-shadow .2s;}
+.hbtn-primary{background:linear-gradient(135deg,var(--rose),var(--violet));color:#fff;box-shadow:0 8px 28px rgba(255,45,120,.4);}
+.hbtn-primary:hover{transform:translateY(-3px);box-shadow:0 14px 36px rgba(255,45,120,.6);}
+.hbtn-secondary{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.85);}
+.hbtn-secondary:hover{background:rgba(255,255,255,.14);transform:translateY(-2px);}
+
+/* PHOTOS SECTION */
+.photos-sec{position:relative;z-index:1;padding:3rem 1.5rem;width:100%;max-width:900px;margin:0 auto;}
+.sec-title{font-family:'Great Vibes',cursive;font-size:clamp(2.2rem,7vw,4.5rem);color:var(--gold);text-align:center;margin-bottom:2rem;filter:drop-shadow(0 0 20px rgba(255,215,0,.4));}
+
+.gallery3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;}
+.gitem{border-radius:20px;overflow:hidden;aspect-ratio:1;position:relative;cursor:zoom-in;border:2px solid rgba(255,255,255,.1);transition:transform .3s,box-shadow .3s;}
+.gitem:hover{transform:scale(1.04) rotate(-1deg);box-shadow:0 24px 60px rgba(0,0,0,.5);z-index:2;}
+.gitem img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s;}
+.gitem:hover img{transform:scale(1.1);}
+.gitem .goverlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.55) 0%,transparent 55%);opacity:0;transition:opacity .3s;display:flex;align-items:flex-end;padding:.8rem;}
+.gitem:hover .goverlay{opacity:1;}
+.goverlay span{color:#fff;font-size:.85rem;font-weight:700;}
+.no-photo{background:rgba(255,255,255,.05);border:2px dashed rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:3rem;color:rgba(255,255,255,.2);}
+
+/* MUSIC PLAYER */
+.music-sec{position:relative;z-index:1;padding:1rem 1.5rem 2rem;display:flex;justify-content:center;width:100%;}
+.player{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(24px);border-radius:24px;padding:1.6rem 2rem;max-width:400px;width:100%;display:flex;flex-direction:column;gap:1rem;}
+.player-head{display:flex;align-items:center;gap:1rem;}
+.p-art{width:62px;height:62px;border-radius:14px;flex-shrink:0;background:linear-gradient(135deg,var(--rose),var(--violet));display:flex;align-items:center;justify-content:center;font-size:1.8rem;animation:rotArt 8s linear infinite paused;}
+.p-art.playing{animation-play-state:running;}
+@keyframes rotArt{from{filter:hue-rotate(0deg)}to{filter:hue-rotate(360deg)}}
+.p-info{flex:1;}.p-title{font-weight:800;color:#fff;font-size:.95rem;}.p-sub{font-size:.78rem;color:rgba(255,255,255,.5);margin-top:.2rem;}
+.wave-bars{display:inline-flex;gap:3px;align-items:flex-end;height:18px;}
+.wb{width:3px;border-radius:2px;background:var(--rose);animation:wbAnim 1s ease-in-out infinite;height:4px;}
+.wb:nth-child(2){animation-delay:.1s}.wb:nth-child(3){animation-delay:.2s}.wb:nth-child(4){animation-delay:.3s}.wb:nth-child(5){animation-delay:.4s}
+@keyframes wbAnim{0%,100%{height:4px}50%{height:16px}}
+.wave-bars.paused .wb{animation-play-state:paused;}
+.p-controls{display:flex;align-items:center;justify-content:center;gap:1.2rem;}
+.pbtn{background:rgba(255,255,255,.1);border:none;border-radius:50%;cursor:pointer;color:#fff;font-size:1.1rem;width:40px;height:40px;display:flex;align-items:center;justify-content:center;transition:background .2s,transform .2s;}
+.pbtn:hover{background:rgba(255,255,255,.2);transform:scale(1.1);}
+.pbtn.pp{width:52px;height:52px;font-size:1.4rem;background:linear-gradient(135deg,var(--rose),var(--violet));box-shadow:0 6px 24px rgba(255,45,120,.4);}
+.pbtn.pp:hover{box-shadow:0 12px 32px rgba(255,45,120,.6);}
+.prog-bar{position:relative;height:4px;background:rgba(255,255,255,.12);border-radius:2px;cursor:pointer;}
+.prog-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--rose),var(--violet));width:0%;transition:width .5s linear;}
+.prog-time{display:flex;justify-content:space-between;font-size:.72rem;color:rgba(255,255,255,.4);margin-top:.3rem;}
+.vol-row{display:flex;align-items:center;gap:.8rem;}
+.vol-icon{font-size:.95rem;cursor:pointer;}
+.vol-s{flex:1;appearance:none;height:3px;background:rgba(255,255,255,.18);border-radius:2px;outline:none;cursor:pointer;}
+.vol-s::-webkit-slider-thumb{appearance:none;width:13px;height:13px;border-radius:50%;background:var(--rose);cursor:pointer;}
+
+/* WISH CARDS */
+.wishes-sec{position:relative;z-index:1;padding:2rem 1.5rem 4rem;max-width:1000px;margin:0 auto;width:100%;}
+.wishes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1.1rem;}
+.wcard{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:20px;padding:1.6rem;transition:transform .3s,box-shadow .3s;cursor:default;}
+.wcard:hover{transform:translateY(-7px);box-shadow:0 22px 55px rgba(0,0,0,.4);}
+.wcard .wi{font-size:2.2rem;display:block;margin-bottom:.7rem;}
+.wcard h3{font-family:'Great Vibes',cursive;font-size:1.5rem;color:var(--rose);margin-bottom:.4rem;}
+.wcard p{font-size:.88rem;color:rgba(255,255,255,.68);line-height:1.7;font-weight:300;}
+
+/* LINK BOX */
+.link-sec{position:relative;z-index:1;padding:1.5rem 1.5rem 3rem;display:flex;justify-content:center;width:100%;}
+.link-box{background:rgba(0,245,212,.06);border:1px solid rgba(0,245,212,.22);border-radius:20px;padding:1.6rem 1.8rem;max-width:520px;width:100%;}
+.link-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:var(--cyan);font-weight:800;margin-bottom:.8rem;}
+.link-text{word-break:break-all;color:#fff;font-size:.88rem;line-height:1.6;background:rgba(255,255,255,.06);border-radius:10px;padding:.7rem 1rem;margin-bottom:.8rem;font-family:monospace;}
+.link-btns{display:flex;gap:.7rem;flex-wrap:wrap;}
+.lbtn{padding:.6rem 1.3rem;border-radius:10px;font-family:'Nunito',sans-serif;font-size:.82rem;font-weight:800;cursor:pointer;transition:transform .2s;}
+.lbtn-copy{background:rgba(0,245,212,.15);border:1px solid rgba(0,245,212,.3);color:var(--cyan);}
+.lbtn-copy:hover{background:rgba(0,245,212,.25);transform:scale(1.04);}
+.lbtn-share{background:linear-gradient(135deg,var(--gold),var(--peach));border:none;color:#0D0221;}
+.lbtn-share:hover{transform:scale(1.04);}
+.lbtn-edit{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.8);}
+.lbtn-edit:hover{background:rgba(255,255,255,.14);transform:scale(1.04);}
+.copied-msg{color:var(--cyan);font-size:.8rem;margin-top:.5rem;display:none;font-weight:700;}
+
+/* LIGHTBOX */
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:200;display:none;align-items:center;justify-content:center;cursor:zoom-out;backdrop-filter:blur(12px);}
+.lb.open{display:flex;}
+.lb img{max-width:90vw;max-height:88vh;border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.6);}
+.lb-x{position:absolute;top:1.5rem;right:2rem;color:#fff;font-size:2.2rem;cursor:pointer;font-weight:300;line-height:1;}
+
+/* COUNTDOWN */
+.cd-sec{position:relative;z-index:1;text-align:center;padding:1rem 1.5rem 2rem;}
+.cd-label{font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;color:var(--cyan);margin-bottom:1rem;font-weight:700;}
+.cd-nums{display:inline-flex;gap:.8rem;flex-wrap:wrap;justify-content:center;}
+.cd-box{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.11);border-radius:14px;padding:1rem 1.2rem;min-width:72px;}
+.cd-n{font-size:2rem;font-weight:900;color:#fff;display:block;line-height:1;}
+.cd-l{font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.4);margin-top:.25rem;display:block;}
+
+/* FOOTER */
+.footer2{position:relative;z-index:1;text-align:center;padding:3rem 2rem;font-family:'Great Vibes',cursive;font-size:2rem;color:var(--peach);filter:drop-shadow(0 0 18px rgba(255,154,139,.5));animation:pulse 3s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:.85}50%{opacity:1;filter:drop-shadow(0 0 32px rgba(255,154,139,.8))}}
+
+@media(max-width:560px){
+  .form-card{padding:2rem 1.3rem;}
+  .gallery3{grid-template-columns:repeat(3,1fr);gap:.6rem;}
+  .gitem{border-radius:12px;}
+  .song-row{grid-template-columns:repeat(2,1fr);}
+  .hero-btns{flex-direction:column;align-items:center;}
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur2"></div>
+<div class="stars" id="starsEl"></div>
+<div class="cfWrap" id="cfWrap"></div>
+<div class="blnWrap" id="blnWrap"></div>
+<div class="lb" id="lb"><span class="lb-x" onclick="closeLB()">✕</span><img id="lbImg" src="" alt=""></div>
+<audio id="audio" preload="none"></audio>
+
+<!-- ================================================================
+     PAGE 1 — FORM
+================================================================ -->
+<div id="page1" class="page active">
+  <div class="form-logo">Birthday Wish Maker</div>
+  <p class="form-tag">✨ Ek Khaas Wish Banao — Sirf Unke Liye ✨</p>
+
+  <div class="form-card">
+
+    <!-- Name -->
+    <div class="field">
+      <label>🎂 Naam (Birthday Person)</label>
+      <input class="inp" id="fName" placeholder="Enter your name" maxlength="25">
+      <div class="err" id="nameErr">Name</div>
+    </div>
+
+    <!-- Date -->
+    <div class="field">
+      <label>📅 Birthday Date</label>
+      <input class="inp" type="date" id="fDate">
+      <div class="err" id="dateErr">Select your Birthday</div>
+    </div>
+
+    <!-- Wish message -->
+    <div class="field">
+      <label>💌 Wish Message</label>
+      <textarea class="inp" id="fMsg" placeholder="Dil se kuch likho unke liye..." maxlength="200"></textarea>
+    </div>
+
+    <!-- 3 Photos -->
+    <div class="field">
+      <label>📸 Upload Photos</label>
+      <div class="photo-row">
+        <div class="photo-slot" id="slot0" onclick="triggerUpload(0)">
+          <span class="plus">＋</span>
+          <span class="slot-label">Photo 1</span>
+          <img id="prev0" src="" alt="">
+          <button class="remove-btn" onclick="removePhoto(event,0)">✕</button>
+        </div>
+        <div class="photo-slot" id="slot1" onclick="triggerUpload(1)">
+          <span class="plus">＋</span>
+          <span class="slot-label">Photo 2</span>
+          <img id="prev1" src="" alt="">
+          <button class="remove-btn" onclick="removePhoto(event,1)">✕</button>
+        </div>
+        <div class="photo-slot" id="slot2" onclick="triggerUpload(2)">
+          <span class="plus">＋</span>
+          <span class="slot-label">Photo 3</span>
+          <img id="prev2" src="" alt="">
+          <button class="remove-btn" onclick="removePhoto(event,2)">✕</button>
+        </div>
+      </div>
+      <input type="file" id="fu0" accept="image/*" onchange="handlePhoto(event,0)">
+      <input type="file" id="fu1" accept="image/*" onchange="handlePhoto(event,1)">
+      <input type="file" id="fu2" accept="image/*" onchange="handlePhoto(event,2)">
+    </div>
+
+    <!-- Song vibe -->
+    <div class="field">
+      <label>🎵 Music Vibe Chuno</label>
+      <div class="song-row">
+        <div class="song-opt active" data-song="happy" onclick="selectSong(this)"><span class="s-icon">🎉</span><span class="s-name">Happy & Upbeat</span></div>
+        <div class="song-opt" data-song="love" onclick="selectSong(this)"><span class="s-icon">💖</span><span class="s-name">Warm & Loving</span></div>
+        <div class="song-opt" data-song="epic" onclick="selectSong(this)"><span class="s-icon">✨</span><span class="s-name">Grand & Epic</span></div>
+        <div class="song-opt" data-song="chill" onclick="selectSong(this)"><span class="s-icon">🌙</span><span class="s-name">Chill & Dreamy</span></div>
+      </div>
+    </div>
+
+    <!-- Theme color -->
+    <div class="field">
+      <label>🎨 Theme Color</label>
+      <div class="swatch-row">
+        <div class="sw active" data-col="rose" style="background:linear-gradient(135deg,#FF2D78,#9B5DE5)" onclick="selectColor(this)"></div>
+        <div class="sw" data-col="gold" style="background:linear-gradient(135deg,#FFD700,#FF9A8B)" onclick="selectColor(this)"></div>
+        <div class="sw" data-col="cyan" style="background:linear-gradient(135deg,#00F5D4,#0089FF)" onclick="selectColor(this)"></div>
+        <div class="sw" data-col="sunset" style="background:linear-gradient(135deg,#FF6B35,#FF2D78)" onclick="selectColor(this)"></div>
+        <div class="sw" data-col="mint" style="background:linear-gradient(135deg,#52EEA3,#0CE7FA)" onclick="selectColor(this)"></div>
+        <div class="sw" data-col="royal" style="background:linear-gradient(135deg,#9B59B6,#3A0080)" onclick="selectColor(this)"></div>
+      </div>
+    </div>
+
+    <button class="btn-main" onclick="goToPage2()">🎉 Birthday Page→</button>
+  </div>
+</div>
+
+<!-- ================================================================
+     PAGE 2 — CELEBRATION
+================================================================ -->
+<div id="page2" class="page">
+
+  <!-- HERO -->
+  <section class="hero2">
+    <div class="hero-badge">✨ Aaj Ka Din — Sirf Tumhara ✨</div>
+    <div class="hero-big-name" id="p2Name">Happy Birthday!</div>
+    <div class="hero-date" id="p2Date"></div>
+    <div class="hero-msg-box" id="p2Msg">Wishing you the most magical birthday ever!</div>
+    <span class="cake-big">🎂</span>
+    <div class="hero-btns">
+      <button class="hbtn hbtn-primary" onclick="launchBurst()">🎆 Fireworks!</button>
+      <button class="hbtn hbtn-secondary" onclick="scrollToPhotos()">📸 Photos</button>
+    </div>
+  </section>
+
+  <!-- MUSIC PLAYER -->
+  <section class="music-sec">
+    <div class="player">
+      <div class="player-head">
+        <div class="p-art" id="pArt">🎵</div>
+        <div class="p-info">
+          <div class="p-title" id="pTitle">Birthday Serenade</div>
+          <div class="p-sub" id="pSub">🎂 Celebration Mix</div>
+        </div>
+        <div class="wave-bars paused" id="waveBars">
+          <div class="wb"></div><div class="wb"></div><div class="wb"></div><div class="wb"></div><div class="wb"></div>
+        </div>
+      </div>
+      <div>
+        <div class="prog-bar" id="progBar" onclick="seekAudio(event)">
+          <div class="prog-fill" id="progFill"></div>
+        </div>
+        <div class="prog-time"><span id="ct">0:00</span><span id="dt">0:00</span></div>
+      </div>
+      <div class="p-controls">
+        <button class="pbtn" onclick="prevSong()">⏮</button>
+        <button class="pbtn pp" id="playBtn" onclick="togglePlay()">▶</button>
+        <button class="pbtn" onclick="nextSong()">⏭</button>
+      </div>
+      <div class="vol-row">
+        <span class="vol-icon" onclick="toggleMute()">🔊</span>
+        <input type="range" class="vol-s" id="volS" min="0" max="100" value="80" oninput="setVol(this.value)">
+      </div>
+    </div>
+  </section>
+
+  <!-- PHOTOS -->
+  <section class="photos-sec" id="photosSec">
+    <h2 class="sec-title">Tumhari Khaas Yaadein 💫</h2>
+    <div class="gallery3" id="gallery3"></div>
+  </section>
+
+  <!-- WISH CARDS -->
+  <section class="wishes-sec">
+    <h2 class="sec-title">Dil Se Wishes 💖</h2>
+    <div class="wishes-grid">
+      <div class="wcard"><span class="wi">🌟</span><h3>Roshan Khushi</h3><p>Tumhari hansi is duniya ki sabse khubsoorat awaaz hai. Aaj khub haso, khub nacho!</p></div>
+      <div class="wcard"><span class="wi">🌈</span><h3>Rangeen Zindagi</h3><p>Tumhara wujood is duniya ko kitna rangeen banata hai — kisi ko ehsaas bhi nahi.</p></div>
+      <div class="wcard"><span class="wi">✨</span><h3>Sapne Poorey</h3><p>Har sapna jo tumne chhupaaya hai — is saal woh sab haqeeqat ban jaaye.</p></div>
+      <div class="wcard"><span class="wi">🎊</span><h3>Jashn Manao</h3><p>Aaj raat nacho, gaao, muskuraao. Tumhara din hai — poori duniya tumhari hai!</p></div>
+      <div class="wcard"><span class="wi">🌺</span><h3>Phool Sa Khilna</h3><p>Jaise phool khilta hai bahaar mein, tumhara yeh naya saal khushiyon se bhar jaaye.</p></div>
+    </div>
+  </section>
+
+  <!-- COUNTDOWN -->
+  <section class="cd-sec">
+    <div class="cd-label">⏱️ Aaj Ka Jashn Shuru Hua:</div>
+    <div class="cd-nums">
+      <div class="cd-box"><span class="cd-n" id="cdH">00</span><span class="cd-l">hour</span></div>
+      <div class="cd-box"><span class="cd-n" id="cdM">00</span><span class="cd-l">Minute</span></div>
+      <div class="cd-box"><span class="cd-n" id="cdS">00</span><span class="cd-l">Second</span></div>
+    </div>
+  </section>
+
+  <!-- LINK COPY BOX -->
+  <section class="link-sec">
+    <div class="link-box">
+      <div class="link-title">🔗 Share Link</div>
+      <div class="link-text" id="shareLinkText">—</div>
+      <div class="link-btns">
+        <button class="lbtn lbtn-copy" onclick="copyShareLink()">📋 Link Copy</button>
+        <button class="lbtn lbtn-share" onclick="nativeShare()">📤 Share</button>
+        <button class="lbtn lbtn-edit" onclick="goBackToForm()">✏️ Edit</button>
+      </div>
+      <div class="copied-msg" id="copiedMsg">✅ Link copied</div>
+    </div>
+  </section>
+
+  <div class="footer2">🎈 Tumhara din bahut mubarak ho — hamesha khush raho 🎈</div>
+</div>
+
+<!-- LIGHTBOX -->
+<div class="lb" id="lb"><span class="lb-x" onclick="closeLB()">✕</span><img id="lbImg" src="" alt=""></div>
+
+<script>
+/* ============================================================
+   STATE
+============================================================ */
+const state = { name:'', date:'', msg:'', song:'happy', color:'rose', photos:[null,null,null] };
+
+/* ============================================================
+   CURSOR
+============================================================ */
+const c1=document.getElementById('cur'),c2=document.getElementById('cur2');
+document.addEventListener('mousemove',e=>{c1.style.left=e.clientX+'px';c1.style.top=e.clientY+'px';setTimeout(()=>{c2.style.left=e.clientX+'px';c2.style.top=e.clientY+'px'},80);});
+
+/* ============================================================
+   STARS
+============================================================ */
+const starsEl=document.getElementById('starsEl');
+for(let i=0;i<130;i++){const s=document.createElement('div');s.className='star';const sz=Math.random()*3+1;s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;width:${sz}px;height:${sz}px;--d:${Math.random()*4+2}s;--dl:${Math.random()*6}s;`;starsEl.appendChild(s);}
+
+/* ============================================================
+   FORM LOGIC
+============================================================ */
+function triggerUpload(i){ document.getElementById('fu'+i).click(); }
+
+function handlePhoto(e,i){
+  const file=e.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=r=>{
+    state.photos[i]=r.result;
+    document.getElementById('prev'+i).src=r.result;
+    document.getElementById('slot'+i).classList.add('has-img');
+  };
+  reader.readAsDataURL(file);
+}
+
+function removePhoto(e,i){
+  e.stopPropagation();
+  state.photos[i]=null;
+  document.getElementById('prev'+i).src='';
+  document.getElementById('slot'+i).classList.remove('has-img');
+  document.getElementById('fu'+i).value='';
+}
+
+function selectSong(el){
+  document.querySelectorAll('.song-opt').forEach(x=>x.classList.remove('active'));
+  el.classList.add('active');
+  state.song=el.dataset.song;
+}
+
+function selectColor(el){
+  document.querySelectorAll('.sw').forEach(x=>x.classList.remove('active'));
+  el.classList.add('active');
+  state.color=el.dataset.col;
+}
+
+function goToPage2(){
+  const name=document.getElementById('fName').value.trim();
+  const date=document.getElementById('fDate').value;
+  const msg=document.getElementById('fMsg').value.trim();
+  let ok=true;
+  document.getElementById('nameErr').style.display='none';
+  document.getElementById('dateErr').style.display='none';
+  if(!name){document.getElementById('nameErr').style.display='block';ok=false;}
+  if(!date){document.getElementById('dateErr').style.display='block';ok=false;}
+  if(!ok) return;
+  state.name=name; state.date=date;
+  state.msg=msg||'Tumhara har sapna pura ho, har khushi tumhare paas aaye — Happy Birthday!';
+
+  buildPage2();
+  document.getElementById('page1').classList.remove('active');
+  document.getElementById('page2').classList.add('active');
+  window.scrollTo({top:0,behavior:'instant'});
+  startCelebration();
+}
+
+function goBackToForm(){
+  document.getElementById('page2').classList.remove('active');
+  document.getElementById('page1').classList.add('active');
+  window.scrollTo({top:0,behavior:'instant'});
+  stopCelebration();
+}
+
+/* ============================================================
+   BUILD PAGE 2
+============================================================ */
+function buildPage2(){
+  // Apply theme
+  applyTheme(state.color);
+
+  // Name, date, msg
+  document.getElementById('p2Name').textContent='Happy Birthday, '+state.name+'! 🎉';
+  const d=new Date(state.date);
+  document.getElementById('p2Date').textContent='🗓️ '+d.toLocaleDateString('hi-IN',{day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('p2Msg').textContent=state.msg;
+
+  // Photos
+  const g=document.getElementById('gallery3'); g.innerHTML='';
+  const caps=['Pehli Yaad 💖','Doosri Khushi ✨','Teesri Muskaan 🌟'];
+  for(let i=0;i<3;i++){
+    const div=document.createElement('div');
+    div.className='gitem';
+    if(state.photos[i]){
+      div.innerHTML=`<img src="${state.photos[i]}" alt="Photo ${i+1}"><div class="goverlay"><span>${caps[i]}</span></div>`;
+      div.addEventListener('click',()=>openLB(state.photos[i]));
+    } else {
+      div.classList.add('no-photo');
+      div.innerHTML='📷';
+    }
+    div.style.cssText+='animation:fadeUp .6s '+(0.1+i*0.15)+'s ease both;';
+    g.appendChild(div);
+  }
+
+  // Share link — encode data in URL hash (base64)
+  const data={n:state.name,d:state.date,m:state.msg,s:state.song,c:state.color,p:state.photos};
+  try{
+    const encoded=btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+    const url=window.location.href.split('#')[0]+'#'+encoded;
+    document.getElementById('shareLinkText').textContent=url;
+    window._shareURL=url;
+  }catch(e){document.getElementById('shareLinkText').textContent=window.location.href;}
+
+  // Music
+  loadSong(state.song);
+}
+
+/* ============================================================
+   THEME
+============================================================ */
+const themes={
+  rose:{a:'#FF2D78',b:'#9B5DE5',c:'#FFD700',d:'#00F5D4'},
+  gold:{a:'#FFD700',b:'#FF9A8B',c:'#FFF5B0',d:'#FFEF80'},
+  cyan:{a:'#00F5D4',b:'#0089FF',c:'#80FFE8',d:'#CEFFFF'},
+  sunset:{a:'#FF6B35',b:'#FF2D78',c:'#FFD700',d:'#FFB347'},
+  mint:{a:'#52EEA3',b:'#0CE7FA',c:'#C6FFF2',d:'#EAFFFC'},
+  royal:{a:'#9B59B6',b:'#6A0DAD',c:'#D7AEFB',d:'#EFD6FF'},
+};
+function applyTheme(col){
+  const t=themes[col]||themes.rose;
+  document.documentElement.style.setProperty('--rose',t.a);
+  document.documentElement.style.setProperty('--violet',t.b);
+  document.documentElement.style.setProperty('--gold',t.c);
+  document.documentElement.style.setProperty('--cyan',t.d);
+}
+
+/* ============================================================
+   CELEBRATION EFFECTS
+============================================================ */
+const cfCols=['#FFD700','#FF2D78','#9B5DE5','#00F5D4','#FF9A8B','#52EEA3','#FF6B35','#fff'];
+
+function startCelebration(){
+  // Confetti
+  const cfw=document.getElementById('cfWrap');
+  cfw.style.display='block'; cfw.innerHTML='';
+  for(let i=0;i<90;i++){
+    const c=document.createElement('div');c.className='cf';
+    const circ=Math.random()>.5;
+    c.style.cssText=`left:${Math.random()*100}%;--d3:${Math.random()*7+3}s;--dl2:${Math.random()*9}s;--col:${cfCols[Math.floor(Math.random()*cfCols.length)]};--dx:${(Math.random()-.5)*260}px;--r:${circ?'50%':'3px'};width:${Math.random()*9+4}px;height:${Math.random()*9+4}px;`;
+    cfw.appendChild(c);
+  }
+
+  // Balloons
+  const bw=document.getElementById('blnWrap');
+  bw.style.display='flex'; bw.innerHTML='';
+  const bCols=[['#FF2D78','#c02360'],['#FFD700','#cc9900'],['#9B5DE5','#7238bb'],['#00F5D4','#00c4a7'],['#FF6B35','#cc4f1d'],['#52EEA3','#2ec47c'],['#FF9A8B','#cc5e50']];
+  for(let i=0;i<9;i++){
+    const col=bCols[i%bCols.length],d=document.createElement('div');
+    d.className='bln';const sz=50+Math.random()*35;
+    d.style.cssText=`--d4:${Math.random()*7+8}s;--dl3:${Math.random()*10}s;--rot:${(Math.random()-.5)*25}deg;width:${sz}px;`;
+    d.innerHTML=`<svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg"><ellipse cx="50" cy="58" rx="44" ry="52" fill="${col[0]}" opacity=".92"/><ellipse cx="36" cy="38" rx="16" ry="11" fill="white" opacity=".22"/><polygon points="44,108 56,108 50,120" fill="${col[1]}"/><line x1="50" y1="120" x2="50" y2="140" stroke="${col[1]}" stroke-width="2"/></svg>`;
+    bw.appendChild(d);
+  }
+
+  // Light burst
+  const burst=document.createElement('div');burst.className='burst';document.body.appendChild(burst);
+  setTimeout(()=>burst.remove(),1900);
+
+  // Auto fireworks
+  for(let i=0;i<6;i++) setTimeout(()=>firework(Math.random()*window.innerWidth, Math.random()*window.innerHeight*.7),300+i*220);
+
+  // Countdown
+  const start=new Date(); start.setHours(0,0,0,0);
+  window._cdInt=setInterval(()=>{
+    const now=new Date(),diff=Math.floor((now-start)/1000);
+    document.getElementById('cdH').textContent=String(Math.floor(diff/3600)).padStart(2,'0');
+    document.getElementById('cdM').textContent=String(Math.floor((diff%3600)/60)).padStart(2,'0');
+    document.getElementById('cdS').textContent=String(diff%60).padStart(2,'0');
+  },1000);
+
+  // Auto play music on first user interaction
+  document.addEventListener('click',()=>{if(!isPlaying)togglePlay();},{once:true});
+}
+
+function stopCelebration(){
+  document.getElementById('cfWrap').style.display='none';
+  document.getElementById('blnWrap').style.display='none';
+  clearInterval(window._cdInt);
+  const audio=document.getElementById('audio');
+  audio.pause(); isPlaying=false;
+  document.getElementById('playBtn').textContent='▶';
+  document.getElementById('pArt').classList.remove('playing');
+  document.getElementById('waveBars').classList.add('paused');
+}
+
+/* Fireworks */
+function firework(x,y){
+  const fw=document.createElement('div');fw.className='fwrap';fw.style.left=x+'px';fw.style.top=y+'px';
+  document.body.appendChild(fw);
+  for(let i=0;i<30;i++){
+    const a=(i/30)*Math.PI*2,dist=70+Math.random()*140;
+    const sp=document.createElement('div');sp.className='spark';
+    const sz=3+Math.random()*6;
+    sp.style.cssText=`background:${cfCols[Math.floor(Math.random()*cfCols.length)]};--sdx:${Math.cos(a)*dist}px;--sdy:${Math.sin(a)*dist}px;--sd:${.5+Math.random()*.7}s;width:${sz}px;height:${sz}px;left:-${sz/2}px;top:-${sz/2}px;`;
+    fw.appendChild(sp);
+  }
+  setTimeout(()=>fw.remove(),1500);
+}
+
+function launchBurst(){
+  for(let i=0;i<8;i++) setTimeout(()=>firework(Math.random()*window.innerWidth, Math.random()*window.innerHeight*.75),i*180);
+}
+
+function scrollToPhotos(){ document.getElementById('photosSec').scrollIntoView({behavior:'smooth'}); }
+
+/* ============================================================
+   MUSIC
+============================================================ */
+const songs={
+  happy:{title:'Joyful Celebration',sub:'🎉 Birthday Vibes',icon:'🎉',url:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3'},
+  love:{title:'With All My Heart',sub:'💖 Warm Wishes',icon:'💖',url:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3'},
+  epic:{title:'Grand Moments',sub:'✨ Epic Mix',icon:'✨',url:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3'},
+  chill:{title:'Dreamy Birthday',sub:'🌙 Soft Melodies',icon:'🌙',url:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3'},
+};
+const songKeys=Object.keys(songs);
+let curSongKey='happy',isPlaying=false,isMuted=false;
+const audio=document.getElementById('audio');
+
+function loadSong(key){
+  curSongKey=key;const s=songs[key];
+  document.getElementById('pTitle').textContent=s.title;
+  document.getElementById('pSub').textContent=s.sub;
+  document.getElementById('pArt').textContent=s.icon;
+  audio.src=s.url;
+  if(isPlaying)audio.play().catch(()=>{});
+}
+
+function togglePlay(){
+  if(isPlaying){
+    audio.pause();isPlaying=false;
+    document.getElementById('playBtn').textContent='▶';
+    document.getElementById('pArt').classList.remove('playing');
+    document.getElementById('waveBars').classList.add('paused');
+  } else {
+    audio.play().catch(()=>{});isPlaying=true;
+    document.getElementById('playBtn').textContent='⏸';
+    document.getElementById('pArt').classList.add('playing');
+    document.getElementById('waveBars').classList.remove('paused');
+  }
+}
+function nextSong(){const i=(songKeys.indexOf(curSongKey)+1)%songKeys.length;loadSong(songKeys[i]);}
+function prevSong(){const i=(songKeys.indexOf(curSongKey)-1+songKeys.length)%songKeys.length;loadSong(songKeys[i]);}
+function setVol(v){audio.volume=v/100;}
+function toggleMute(){isMuted=!isMuted;audio.muted=isMuted;document.querySelector('.vol-icon').textContent=isMuted?'🔇':'🔊';}
+function seekAudio(e){if(!audio.duration)return;const r=document.getElementById('progBar').getBoundingClientRect();audio.currentTime=((e.clientX-r.left)/r.width)*audio.duration;}
+const fmt=t=>{const m=Math.floor(t/60),s=Math.floor(t%60);return m+':'+(s<10?'0':'')+s;};
+audio.addEventListener('timeupdate',()=>{
+  if(!audio.duration)return;
+  document.getElementById('progFill').style.width=(audio.currentTime/audio.duration*100)+'%';
+  document.getElementById('ct').textContent=fmt(audio.currentTime);
+  document.getElementById('dt').textContent=fmt(audio.duration);
+});
+audio.addEventListener('ended',nextSong);
+audio.volume=0.8;
+
+/* ============================================================
+   SHARE / COPY LINK
+============================================================ */
+function copyShareLink(){
+  const txt=window._shareURL||document.getElementById('shareLinkText').textContent;
+  navigator.clipboard.writeText(txt).then(()=>{
+    const m=document.getElementById('copiedMsg');
+    m.style.display='block';
+    setTimeout(()=>m.style.display='none',2500);
+  }).catch(()=>{
+    // Fallback
+    const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);
+    const m=document.getElementById('copiedMsg');m.style.display='block';setTimeout(()=>m.style.display='none',2500);
+  });
+}
+
+function nativeShare(){
+  const url=window._shareURL||window.location.href;
+  if(navigator.share){
+    navigator.share({title:'Happy Birthday, '+state.name+'! 🎂',text:'Tumhare liye ek khaas birthday wish hai! 🎉',url}).catch(()=>{});
+  } else {
+    copyShareLink();
+  }
+}
+
+/* ============================================================
+   LOAD FROM HASH (when link is opened)
+============================================================ */
+function loadFromHash(){
+  const hash=window.location.hash.slice(1);
+  if(!hash) return;
+  try{
+    const data=JSON.parse(decodeURIComponent(escape(atob(hash))));
+    state.name=data.n||''; state.date=data.d||''; state.msg=data.m||'';
+    state.song=data.s||'happy'; state.color=data.c||'rose';
+    state.photos=data.p||[null,null,null];
+    buildPage2();
+    document.getElementById('page1').classList.remove('active');
+    document.getElementById('page2').classList.add('active');
+    startCelebration();
+  }catch(e){}
+}
+loadFromHash();
+
+/* ============================================================
+   LIGHTBOX
+============================================================ */
+function openLB(src){document.getElementById('lbImg').src=src;document.getElementById('lb').classList.add('open');}
+function closeLB(){document.getElementById('lb').classList.remove('open');}
+document.getElementById('lb').addEventListener('click',function(e){if(e.target===this)closeLB();});
+</script>
+</body>
+</html>
